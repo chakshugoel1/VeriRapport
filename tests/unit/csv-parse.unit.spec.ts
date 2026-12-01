@@ -53,6 +53,18 @@ test.describe('normalizeNumericDrift', () => {
     expect(normalizeNumericDrift('-0.00001')).toBe('0');
     expect(normalizeNumericDrift('0.00001')).toBe('0');
   });
+  test('rounds to 2 decimals so tiny differences match', () => {
+    expect(normalizeNumericDrift('18472928992.2199')).toBe(normalizeNumericDrift('18472928992.22'));
+    expect(normalizeNumericDrift('1.234')).toBe('1.23');
+    expect(normalizeNumericDrift('50.5%')).toBe('50.5%');
+  });
+  test('scientific notation is parsed as a number; noise becomes 0', () => {
+    expect(normalizeNumericDrift('-5.820766091346741e-11')).toBe('0');
+    expect(normalizeNumericDrift('1.4551915228366852e-11')).toBe('0');
+    expect(normalizeNumericDrift('1.5E-10')).toBe('0');
+    expect(normalizeNumericDrift('1.2345e3')).toBe('1234.5');
+    expect(normalizeNumericDrift('Name1e5')).toBe('Name1e5');
+  });
   test('still rounds drift and leaves integers/text alone', () => {
     expect(normalizeNumericDrift('18543.999999997')).toBe('18544');
     expect(normalizeNumericDrift('007')).toBe('007');

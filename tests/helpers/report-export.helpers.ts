@@ -1055,8 +1055,10 @@ export async function writeParitySummary(
   const dark = (f: ExcelJS.Fill) => f === E_PASS || f === E_FAIL;
   const num = (v: string): number | null => {
     const t = v.trim().replace(/,/g, '');
-    if (!/^-?\d+(\.\d+)?%?$/.test(t)) return null;
-    return parseFloat(t);
+    if (!/^-?\d+(\.\d+)?([eE][+-]?\d+)?%?$/.test(t)) return null;
+    // Round to 2 decimals so float noise (e.g. -5.8e-11) shows as plain 0.
+    const r = Math.round(parseFloat(t) * 100) / 100;
+    return r === 0 ? 0 : r;
   };
 
   const whatRows = new Map<VisualBlockDiff, ExcelJS.Row>();

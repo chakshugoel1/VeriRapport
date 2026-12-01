@@ -57,7 +57,12 @@ export function decodeXmlEntities(text: string): string {
 // Only plain decimals (e.g. "18544.000001"), never bare integers — touching
 // integers risks corrupting IDs like "007" that must keep their exact text.
 const PLAIN_DECIMAL_RE = /^-?\d+\.\d+$/;
-const NUMERIC_ROUND_DECIMALS = 4;
+// Scientific notation such as "-5.82e-11" or "1.45E-11" (Excel/Power BI write
+// float noise this way). Parsed as a number so it never counts as text.
+const SCIENTIFIC_RE = /^-?\d+(?:\.\d+)?[eE][+-]?\d+$/;
+// Comparisons only look at 2 decimal places: 18472928992.22 and
+// 18472928992.2199 are the same value for our purposes.
+const NUMERIC_ROUND_DECIMALS = 2;
 
 /**
  * Collapses floating-point noise in decimal-looking text (e.g. a DAX SUM that
@@ -79,7 +84,7 @@ export function normalizeNumericDrift(text: string): string {
     const r = n.toFixed(NUMERIC_ROUND_DECIMALS).replace(/0+$/, '').replace(/\.$/, '');
     return (r === '-0' ? '0' : r) + '%';
   }
-  if (!PLAIN_DECIMAL_RE.test(text)) return text;
+  if (!PLAIN_DECIMAL_RE.test(text) && !SCIENTIFIC_RE.test(text)) return text;
   const n = Number(text);
   if (!Number.isFinite(n)) return text;
   const rounded = n.toFixed(NUMERIC_ROUND_DECIMALS).replace(/0+$/, '').replace(/\.$/, '');
